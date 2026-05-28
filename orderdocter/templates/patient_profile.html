@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пациента</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1d8a99, #2abda8);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .section-title {
+            color: #1d8a99;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1d8a99;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .card h4 {
+            color: #1d8a99;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .patient-info {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .patient-avatar {
+            width: 120px;
+            height: 120px;
+            background: rgba(42, 189, 168, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: #2abda8;
+            flex-shrink: 0;
+        }
+
+        .patient-details h3 {
+            color: #1d8a99;
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .patient-details p {
+            margin-bottom: 5px;
+            color: #555;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table thead th {
+            background-color: #f0f9fa;
+            color: #1d8a99;
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 2px solid #1d8a99;
+        }
+
+        table tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s;
+        }
+
+        table tbody tr:hover {
+            background-color: #f9fffe;
+        }
+
+        table tbody td {
+            padding: 12px 15px;
+        }
+
+        .text-muted {
+            color: #888;
+        }
+
+        .text-muted a {
+            color: #1d8a99;
+            text-decoration: none;
+        }
+
+        .text-muted a:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #1d8a99, #105a69);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">DocTorenvy</div>
+            <div class="nav-links">
+                <a href="{% url 'home' %}">Главная</a>
+                <a href="{% url 'my_appointments' %}">Мои записи</a>
+                <a href="{% url 'logout' %}">Выйти</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title">Мой профиль</h2>
+
+        <div class="card">
+            <div class="patient-info">
+                <div class="patient-avatar">&#128100;</div>
+                <div class="patient-details">
+                    <h3>{{ patient.first_name }} {{ patient.last_name }}</h3>
+                    <p><strong>Возраст:</strong> {{ patient.age }} &nbsp;|&nbsp; <strong>Пол:</strong> {{ patient.gender }}</p>
+                    <p><strong>Email:</strong> {{ patient.email }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h4>Мои записи к врачу</h4>
+            {% if appointments %}
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Врач</th>
+                                <th>Специализация</th>
+                                <th>Дата</th>
+                                <th>Время</th>
+                                <th>Больница</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>Dr. {{ appointment.date_slot.doctor.first_name }} {{ appointment.date_slot.doctor.last_name }}</td>
+                                <td>{{ appointment.date_slot.doctor.specialization }}</td>
+                                <td>{{ appointment.date_slot.date_time|date:"d.m.Y" }}</td>
+                                <td>{{ appointment.date_slot.date_time|time:"H:i" }}</td>
+                                <td>{{ appointment.date_slot.doctor.hospital.name }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">У вас пока нет записей к врачу. <a href="{% url 'home' %}">Записаться</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 DocTorenvy. Все права защищены.</p>
+        <p>Контакты: info@doctorenvy.com | Телефон: +7-701-789-56-78</p>
+    </footer>
+</body>
+</html>

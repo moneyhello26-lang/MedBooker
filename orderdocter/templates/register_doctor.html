@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Registration</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1d8a99, #2abda8);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 15px;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(0,0,0,0.2);
+            padding: 35px 30px;
+            width: 480px;
+            max-width: 100%;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #1d8a99;
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        h1 {
+            color: #1d8a99;
+            text-align: center;
+            margin-bottom: 5px;
+            font-size: 24px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 12px 0 5px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #1d8a99;
+        }
+
+        input.error, select.error {
+            border-color: red;
+        }
+
+        button[type="submit"] {
+            background-color: #1d8a99;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 20px;
+            transition: background-color 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #176e7d;
+        }
+
+        button[type="submit"]:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .form-group {
+            margin-bottom: 5px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .error-message {
+            color: red;
+            font-size: 12px;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        .form-error {
+            background-color: #ffe6e6;
+            border: 1px solid red;
+            color: red;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .form-error p {
+            margin: 3px 0;
+        }
+
+        .success-message {
+            background-color: #e6ffe6;
+            border: 1px solid green;
+            color: green;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        #email-status {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        #email-status.valid { color: green; }
+        #email-status.invalid { color: red; }
+        #email-status.checking { color: orange; }
+
+        .login-link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .login-link a {
+            color: #1d8a99;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background-color: #e8f7f9;
+            color: #1d8a99;
+            border: 1px solid #b3e5ec;
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .role-badge-wrap {
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'register_choice' %}" class="back-link">← Назад к выбору роли</a>
+
+        <h1>🩺 Регистрация доктора</h1>
+        <div class="role-badge-wrap">
+            <span class="role-badge">Медицинский специалист</span>
+        </div>
+
+        {% if message %}
+            <div class="success-message">{{ message }}</div>
+        {% endif %}
+
+        {% if form.errors %}
+            <div class="form-error">
+                {% for field in form %}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <p>{{ field.label }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+                {% if form.non_field_errors %}
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <form method="post" id="register-doctor-form">
+            {% csrf_token %}
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_last_name">Фамилия:</label>
+                    <input type="text" id="id_last_name" name="last_name"
+                           value="{{ form.last_name.value|default:'' }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="id_first_name">Имя:</label>
+                    <input type="text" id="id_first_name" name="first_name"
+                           value="{{ form.first_name.value|default:'' }}" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_age">Возраст:</label>
+                    <input type="number" id="id_age" name="age"
+                           value="{{ form.age.value|default:'' }}" required min="18" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="id_gender">Пол:</label>
+                    <select id="id_gender" name="gender" required>
+                        <option value="">Выберите пол</option>
+                        <option value="Male" {% if form.gender.value == 'Male' %}selected{% endif %}>Мужской</option>
+                        <option value="Female" {% if form.gender.value == 'Female' %}selected{% endif %}>Женский</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_specialization">Специализация:</label>
+                <input type="text" id="id_specialization" name="specialization"
+                       value="{{ form.specialization.value|default:'' }}"
+                       placeholder="Например: Кардиолог, Терапевт, Хирург..." required>
+            </div>
+
+            <div class="form-group">
+                <label for="id_hospital">Больница:</label>
+                <select id="id_hospital" name="hospital" required>
+                    <option value="">Выберите больницу</option>
+                    {% for hospital in hospitals %}
+                        <option value="{{ hospital.id }}"
+                            {% if form.hospital.value == hospital.id|stringformat:"s" %}selected{% endif %}>
+                            {{ hospital.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="id_email">Email:</label>
+                <input type="email" id="id_email" name="email"
+                       value="{{ form.email.value|default:'' }}" required>
+                <div id="email-status"></div>
+                <div id="email-error" class="error-message"></div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_password">Пароль:</label>
+                <input type="password" id="id_password" name="password" required minlength="6">
+            </div>
+
+            <div class="form-group">
+                <label for="id_password_confirm">Подтверждение пароля:</label>
+                <input type="password" id="id_password_confirm" name="password_confirm" required>
+                <div id="password-error" class="error-message"></div>
+            </div>
+
+            <button type="submit" id="submit-btn">Зарегистрироваться как доктор</button>
+        </form>
+
+        <div class="login-link">
+            <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+        </div>
+    </div>
+
+    <script>
+        const emailInput = document.getElementById('id_email');
+        const emailStatus = document.getElementById('email-status');
+        const emailError = document.getElementById('email-error');
+        const submitBtn = document.getElementById('submit-btn');
+        let emailValid = false;
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        async function validateEmail(email) {
+            if (!email) {
+                emailStatus.textContent = '';
+                emailStatus.className = '';
+                emailValid = false;
+                updateSubmitButton();
+                return;
+            }
+
+            if (!emailRegex.test(email)) {
+                emailStatus.textContent = 'Неверный формат email';
+                emailStatus.className = 'invalid';
+                emailError.textContent = 'Email должен быть в формате: example@domain.com';
+                emailError.classList.add('visible');
+                emailInput.classList.add('error');
+                emailValid = false;
+                updateSubmitButton();
+                return;
+            }
+
+            emailStatus.textContent = 'Проверка email...';
+            emailStatus.className = 'checking';
+            emailError.classList.remove('visible');
+            emailInput.classList.remove('error');
+
+            try {
+                const response = await fetch('/validate-email/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({ email: email, role: 'doctor' })
+                });
+
+                const data = await response.json();
+
+                if (data.valid) {
+                    emailStatus.textContent = '✓ Email доступен';
+                    emailStatus.className = 'valid';
+                    emailError.classList.remove('visible');
+                    emailInput.classList.remove('error');
+                    emailValid = true;
+                } else {
+                    emailStatus.textContent = data.message || 'Email недействителен';
+                    emailStatus.className = 'invalid';
+                    emailError.textContent = data.message || 'Email имеет недопустимый формат';
+                    emailError.classList.add('visible');
+                    emailInput.classList.add('error');
+                    emailValid = false;
+                }
+            } catch (error) {
+                console.error('Email validation error:', error);
+                emailStatus.textContent = '✓ Email проверен';
+                emailStatus.className = 'valid';
+                emailError.classList.remove('visible');
+                emailInput.classList.remove('error');
+                emailValid = true;
+            }
+
+            updateSubmitButton();
+        }
+
+        function validatePassword() {
+            const password = document.getElementById('id_password').value;
+            const passwordConfirm = document.getElementById('id_password_confirm').value;
+            const passwordError = document.getElementById('password-error');
+
+            if (passwordConfirm && password !== passwordConfirm) {
+                passwordError.textContent = 'Пароли не совпадают';
+                passwordError.classList.add('visible');
+                return false;
+            } else {
+                passwordError.classList.remove('visible');
+                return true;
+            }
+        }
+
+        function updateSubmitButton() {
+            submitBtn.disabled = !emailValid;
+            submitBtn.title = emailValid ? '' : 'Пожалуйста, введите рабочий email';
+        }
+
+        let emailTimeout;
+        emailInput.addEventListener('input', function () {
+            clearTimeout(emailTimeout);
+            emailTimeout = setTimeout(() => validateEmail(this.value), 500);
+        });
+
+        document.getElementById('id_password_confirm').addEventListener('input', validatePassword);
+
+        document.getElementById('register-doctor-form').addEventListener('submit', function (e) {
+            if (!emailValid) {
+                e.preventDefault();
+                alert('Пожалуйста, введите рабочий email');
+                return;
+            }
+            if (!validatePassword()) {
+                e.preventDefault();
+                alert('Пароли не совпадают');
+                return;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ specialization|title }} - Врачи</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1d8a99, #2abda8);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .doctors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .doctor-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        
+        .doctor-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .doctor-name {
+            color: #1d8a99;
+            font-size: 1.4em;
+            margin: 10px 0;
+        }
+        
+        .doctor-specialty {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .doctor-details {
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+        
+        .profile-btn {
+            display: inline-block;
+            background-color: #1d8a99;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .profile-btn:hover {
+            background-color: #176e7d;
+        }
+        
+        .no-doctors {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 8px;
+            grid-column: 1 / -1;
+        }
+        
+        footer {
+            background: linear-gradient(135deg, #1d8a99, #105a69);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">DocTorenvy</div>
+            <div class="nav-links">
+                <a href="{% url 'home' %}">Главная</a>
+                {% if request.session.patient_id %}
+                    <a href="{% url 'my_appointments' %}">Мои записи</a>
+                    <a href="{% url 'logout' %}">Выйти</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Войти</a>
+                    <a href="{% url 'register_choice' %}">Регистрация</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>Специалисты: {{ specialization|title }}</h1>
+            <p>Наши квалифицированные специалисты по {{ specialization }}</p>
+        </div>
+        
+        <div class="doctors-grid">
+            {% for doctor in doctors %}
+                <div class="doctor-card">
+                    <div style="font-size: 2.5em; color: #1d8a99; margin-bottom: 15px;">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <h3 class="doctor-name">{{ doctor.first_name }} {{ doctor.last_name }}</h3>
+                    <p class="doctor-specialty">{{ doctor.specialization|title }}</p>
+                    <p class="doctor-details">
+                        <strong>Больница:</strong> {{ doctor.hospital.name }}<br>
+                        <strong>Возраст:</strong> {{ doctor.age }} |
+                        <strong>Пол:</strong> {{ doctor.gender }}
+                    </p>
+                    <a href="{% url 'public_doctor_profile' doctor.id %}" class="profile-btn">Профиль и запись</a>
+                </div>
+            {% empty %}
+                <div class="no-doctors">
+                    <h3>Врачи по специализации {{ specialization|title }} не найдены</h3>
+                    <p>Попробуйте выбрать другую специализацию</p>
+                    <a href="{% url 'home' %}" class="profile-btn" style="margin-top: 15px;">На главную</a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2026 DocTorenvy. Все права защищены.</p>
+        <p>Контакты: info@doctorenvy.com | Телефон: +7-701-789-56-78</p>
+    </footer>
+</body>
+</html>

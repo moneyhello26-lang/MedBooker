@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ doctor.first_name }} {{ doctor.last_name }} - Профиль</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1d8a99, #2abda8);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .doctor-header {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .doctor-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .doctor-avatar {
+            width: 100px;
+            height: 100px;
+            background: #e6f7ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: #1d8a99;
+            margin-right: 25px;
+        }
+        
+        .doctor-details h1 {
+            color: #1d8a99;
+            margin-bottom: 5px;
+        }
+        
+        .section-title {
+            color: #1d8a99;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1d8a99;
+        }
+        
+        .timeslots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .timeslot-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .timeslot-date {
+            font-size: 1.2em;
+            color: #1d8a99;
+            margin-bottom: 5px;
+        }
+        
+        .timeslot-time {
+            color: #666;
+            margin: 10px 0;
+        }
+        
+        .status-available {
+            display: inline-block;
+            background-color: #d4edda;
+            color: #155724;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin: 10px 0;
+        }
+        
+        .book-btn {
+            display: inline-block;
+            background-color: #1d8a99;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .book-btn:hover {
+            background-color: #176e7d;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            background-color: #6c757d;
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            margin-top: 20px;
+            transition: background-color 0.3s;
+        }
+        
+        .back-btn:hover {
+            background-color: #5a6268;
+        }
+        
+        .no-timeslots {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        footer {
+            background: linear-gradient(135deg, #1d8a99, #105a69);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">DocTorenvy</div>
+            <div class="nav-links">
+                <a href="{% url 'home' %}">Главная</a>
+                {% if request.session.patient_id %}
+                    <a href="{% url 'my_appointments' %}">Мои записи</a>
+                    <a href="{% url 'logout' %}">Выйти</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Войти</a>
+                    <a href="{% url 'register_choice' %}">Регистрация</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    
+    <div class="container">
+        <div class="doctor-header">
+            <div class="doctor-info">
+                <div class="doctor-avatar">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <div class="doctor-details">
+                    <h1>{{ doctor.first_name }} {{ doctor.last_name }}</h1>
+                    <p class="lead">Специалист: {{ doctor.specialization|title }}</p>
+                    <p><strong>Больница:</strong> {{ doctor.hospital.name }}</p>
+                    <p><strong>Возраст:</strong> {{ doctor.age }} лет | <strong>Пол:</strong> {{ doctor.gender }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="section-title">Доступные записи</h2>
+        
+        {% if time_slots %}
+            <div class="timeslots-grid">
+                {% for slot in time_slots %}
+                    <div class="timeslot-card">
+                        <div class="timeslot-date">
+                            {{ slot.date_time|date:"M d, Y" }}
+                        </div>
+                        <div class="timeslot-time">{{ slot.date_time|date:"g:i A" }}</div>
+                        <div class="status-available">Доступные</div>
+                                {% if request.session.patient_id %}
+                            <a href="{% url 'book_appointment' doctor.id slot.id %}" class="book-btn">Записаться</a>
+                        {% else %}
+                            <a href="{% url 'login' %}" class="book-btn">Войдите для записи</a>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-timeslots">
+                <h3>Нет свободных временных слотов.</h3>
+                <p>В данный момент у этого врача нет свободных мест для записи. Пожалуйста, зайдите позже или выберите другого врача.</p>
+            </div>
+        {% endif %}
+        
+        <div class="text-center">
+            <a href="{% url 'doctors' doctor.specialization %}" class="back-btn">← Назад к специалистам {{ doctor.specialization|title }}</a>
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2026 DocTorenvy.</p>
+        <p>Контакты: info@gmail.com | Телефон: +7-701-789-56-78</p>
+    </footer>
+</body>
+</html>

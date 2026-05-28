@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои записи</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #1d8a99, #2abda8);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        .logo {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .appointments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .appointment-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .appointment-header {
+            color: #1d8a99;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .appointment-details {
+            margin: 15px 0;
+        }
+        
+        .status-booked {
+            display: inline-block;
+            background-color: #f8d7da;
+            color: #721c24;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .empty-appointments {
+            background: white;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            grid-column: 1 / -1;
+        }
+        
+        .find-doctors-btn {
+            display: inline-block;
+            background-color: #1d8a99;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 4px;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+        
+        .find-doctors-btn:hover {
+            background-color: #176e7d;
+        }
+        
+        footer {
+            background: linear-gradient(135deg, #1d8a99, #105a69);
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">DocTorenvy</div>
+            <div class="nav-links">
+                <a href="{% url 'home' %}">Главная</a>
+                {% if request.session.patient_id %}
+                    <a href="{% url 'my_appointments' %}">Мои записи</a>
+                    <a href="{% url 'logout' %}">Выйти</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Войти</a>
+                    <a href="{% url 'register_choice' %}">Регистрация</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+    
+    <div class="container">
+        <div class="page-header">
+            <h1>Мои записи</h1>
+            <p>Управляйте вашими предстоящими приёмами</p>
+        </div>
+        
+        {% if appointments %}
+            <div class="appointments-grid">
+                {% for appointment in appointments %}
+                    <div class="appointment-card">
+                        <h3 class="appointment-header">
+                            Др. {{ appointment.date_slot.doctor.first_name }} {{ appointment.date_slot.doctor.last_name }}
+                        </h3>
+                        <p class="text-muted">{{ appointment.date_slot.doctor.specialization|title }}</p>
+                        
+                        <div class="appointment-details">
+                            <p><strong>Дата:</strong> {{ appointment.date_slot.date_time|date:"d.m.Y" }}</p>
+                            <p><strong>Время:</strong> {{ appointment.date_slot.date_time|date:"H:i" }}</p>
+                            <span class="status-booked">Подтверждено</span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-appointments">
+                <div style="font-size: 3em; color: #1d8a99; margin-bottom: 20px;">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <h3>У вас пока нет записей</h3>
+                <p class="text-muted">Найдите врача и запишитесь на приём</p>
+                <a href="{% url 'home' %}" class="find-doctors-btn">Найти врачей</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <footer>
+        <p>&copy; 2026 DocTorenvy. Все права защищены.</p>
+        <p>Контакты: info@doctorenvy.com | Телефон: +7-701-789-56-78</p>
+    </footer>
+</body>
+</html>

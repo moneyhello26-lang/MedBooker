@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Registration Role</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1d8a99, #2abda8);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 30px rgba(0,0,0,0.2);
+            padding: 40px 30px;
+            width: 480px;
+            max-width: 95%;
+            text-align: center;
+        }
+
+        h1 {
+            color: #1d8a99;
+            margin-bottom: 10px;
+            font-size: 26px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+
+        .role-cards {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .role-card {
+            flex: 1;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 25px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .role-card:hover {
+            border-color: #1d8a99;
+            background-color: #f0fbfc;
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(29, 138, 153, 0.2);
+        }
+
+        .role-card.doctor:hover {
+            border-color: #1d8a99;
+            background-color: #f0fbfc;
+        }
+
+        .role-card.patient:hover {
+            border-color: #2abda8;
+            background-color: #f0fdf9;
+        }
+
+        .role-icon {
+            font-size: 50px;
+            line-height: 1;
+        }
+
+        .role-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1d8a99;
+        }
+
+        .role-desc {
+            font-size: 13px;
+            color: #777;
+            line-height: 1.4;
+        }
+
+        .login-link {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #1d8a99;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Регистрация</h1>
+        <p class="subtitle">Выберите, кем вы являетесь</p>
+
+        <div class="role-cards">
+            <a href="{% url 'register_doctor' %}" class="role-card doctor">
+                <div class="role-icon">🩺</div>
+                <div class="role-title">Доктор</div>
+                <div class="role-desc">Я медицинский специалист и хочу принимать пациентов</div>
+            </a>
+
+            <a href="{% url 'register' %}" class="role-card patient">
+                <div class="role-icon">🧑‍⚕️</div>
+                <div class="role-title">Пациент</div>
+                <div class="role-desc">Я хочу записаться на приём к врачу</div>
+            </a>
+        </div>
+
+        <div class="login-link">
+            <p>Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+        </div>
+    </div>
+</body>
+</html>
